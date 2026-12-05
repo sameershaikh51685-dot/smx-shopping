@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<meta name="description" content="SMX — Shop. Style. More.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>SMX — Shop. Style. More.</title>
+<style>
+:root{--bg:#080808;--panel:#151515;--gold:#d6ad55;--muted:#aaa;--line:#3a2d17}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f3ea;font:15px system-ui,Arial,sans-serif}
+header{position:sticky;top:0;z-index:3;background:#080808ee;border-bottom:1px solid var(--line);padding:14px 5%;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:25px;font-weight:900;letter-spacing:3px;color:var(--gold)}button{border:0;border-radius:10px;padding:11px 15px;background:var(--gold);color:#17120a;font-weight:750;cursor:pointer}
+.outline{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.wrap{max-width:1100px;margin:auto;padding:24px 5%}.hero{border:1px solid var(--line);border-radius:20px;padding:32px;background:linear-gradient(120deg,#211b10,#090909 70%);display:flex;justify-content:space-between;align-items:center;gap:20px}
+h1{font-size:clamp(36px,7vw,58px);margin:8px 0;color:var(--gold)}h2{margin:28px 0 14px}.muted{color:var(--muted)}.hero-icon{font-size:75px}
+input,select{padding:12px;border-radius:10px;border:1px solid var(--line);background:#111;color:#fff;min-width:0}
+.search{width:100%;margin:20px 0}.cats{display:flex;gap:9px;flex-wrap:wrap}.cat{background:#171717;color:#eee;border:1px solid var(--line)}.cat.active{background:var(--gold);color:#111}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden}.pic{height:130px;display:grid;place-items:center;font-size:54px;background:linear-gradient(135deg,#272116,#101010)}.info{padding:13px}.price{color:var(--gold);font-size:18px;font-weight:800;margin:8px 0}.info button{width:100%}
+.panel{padding:17px;margin-top:22px}.row{display:flex;gap:9px;flex-wrap:wrap}.row input,.row select{flex:1}.line{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.hidden{display:none}footer{text-align:center;color:var(--muted);padding:30px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.hero-icon{display:none}.wrap{padding:18px 4%}}
+</style>
+</head>
+<body>
+<header><div class="brand">SMX</div><button class="outline" onclick="openCart()">Cart (<span id="count">0</span>)</button></header>
+<main class="wrap">
+<section class="hero"><div><div class="muted">BY SAMEER</div><h1>SHOP. STYLE. MORE.</h1><p class="muted">Watches · Eyewear · Shoes · Fashion · Accessories</p><button onclick="document.getElementById('catalogue').scrollIntoView({behavior:'smooth'})">Explore products</button></div><div class="hero-icon">⌚ 👓 👟</div></section>
+<input id="search" class="search" placeholder="Search products..." oninput="drawProducts()">
+<section id="catalogue"><h2>Shop by category</h2><div class="cats" id="cats"></div><h2>Products</h2><div class="grid" id="products"></div></section>
+<section id="cartPanel" class="panel hidden"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Your cart</h2><button class="outline" onclick="document.getElementById('cartPanel').classList.add('hidden')">Close</button></div><div id="cartLines"></div><p><b>Total: <span class="price" id="total">₹0</span></b></p><p class="muted">Demo checkout only. Real payments and order placement are not enabled.</p><div class="row"><select id="delivery"><option>Delivery in Surat</option><option>Courier delivery elsewhere in India</option></select><input placeholder="PIN code (demo only)"></div></section>
+<section class="panel"><h2>Admin — add product</h2><p class="muted">Demo admin area: no password protection. Products are saved only in this browser.</p><div class="row"><input id="pname" placeholder="Product name"><input id="pprice" type="number" placeholder="Price ₹"><select id="pcat"><option>Watches</option><option>Eyewear</option><option>Shoes</option><option>Fashion</option><option>Accessories</option></select><button onclick="addProduct()">Add product</button></div></section>
+</main><footer>© SMX · SHOP. STYLE. MORE. · BY SAMEER</footer>
+<script>
+const initial=[
+{id:1,name:"Classic Watch",price:1499,cat:"Watches",emoji:"⌚"},
+{id:2,name:"Gold Dial Watch",price:2199,cat:"Watches",emoji:"⌚"},
+{id:3,name:"Aviator Sunglasses",price:799,cat:"Eyewear",emoji:"🕶️"},
+{id:4,name:"Everyday Frames",price:599,cat:"Eyewear",emoji:"👓"},
+{id:5,name:"Urban Sneakers",price:1899,cat:"Shoes",emoji:"👟"},
+{id:6,name:"Casual Shoes",price:1299,cat:"Shoes",emoji:"👟"},
+{id:7,name:"Fashion T-shirt",price:699,cat:"Fashion",emoji:"👕"},
+{id:8,name:"Classic Wallet",price:499,cat:"Accessories",emoji:"👛"}];
+let items=JSON.parse(localStorage.getItem("smx_items")||"null")||initial;
+let cart=JSON.parse(localStorage.getItem("smx_cart")||"{}"),category="All";
+function persist(){localStorage.setItem("smx_items",JSON.stringify(items));localStorage.setItem("smx_cart",JSON.stringify(cart))}
+function drawCats(){let cs=["All",...new Set(items.map(x=>x.cat))];document.getElementById("cats").innerHTML=cs.map(c=>`<button class="cat ${c===category?'active':''}" onclick="category='${c}';drawCats();drawProducts()">${c}</button>`).join("")}
+function drawProducts(){let q=document.getElementById("search").value.toLowerCase();let ps=items.filter(x=>(category==="All"||x.cat===category)&&x.name.toLowerCase().includes(q));document.getElementById("products").innerHTML=ps.map(x=>`<article class="card"><div class="pic">${x.emoji||"🛍️"}</div><div class="info"><b>${x.name}</b><div class="muted">${x.cat}</div><div class="price">₹${Number(x.price).toLocaleString("en-IN")}</div><button onclick="addCart(${x.id})">Add to cart</button></div></article>`).join("")||"<p class='muted'>No products found.</p>"}
+function addCart(id){cart[id]=(cart[id]||0)+1;persist();updateCount()}
+function updateCount(){document.getElementById("count").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function openCart(){document.getElementById("cartPanel").classList.remove("hidden");let total=0;document.getElementById("cartLines").innerHTML=Object.entries(cart).map(([id,n])=>{let p=items.find(x=>x.id==id);if(!p)return "";total+=p.price*n;return `<div class="line"><span>${p.name} × ${n}</span><b>₹${(p.price*n).toLocaleString("en-IN")}</b></div>`}).join("")||"<p class='muted'>Cart is empty.</p>";document.getElementById("total").textContent="₹"+total.toLocaleString("en-IN")}
+function addProduct(){let name=document.getElementById("pname").value.trim(),price=Number(document.getElementById("pprice").value),cat=document.getElementById("pcat").value;if(!name||price<=0){alert("Product name aur valid price enter karein.");return}let em={Watches:"⌚",Eyewear:"🕶️",Shoes:"👟",Fashion:"👕",Accessories:"🛍️"};items.unshift({id:Date.now(),name,price,cat,emoji:em[cat]});persist();drawCats();drawProducts();document.getElementById("pname").value="";document.getElementById("pprice").value=""}
+drawCats();drawProducts();updateCount();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>

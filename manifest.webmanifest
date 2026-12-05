@@ -1,0 +1,9 @@
+{
+  "name": "SMX \u2014 Shop. Style. More.",
+  "short_name": "SMX",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "description": "SMX online shopping demo"
+}
